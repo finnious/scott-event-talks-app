@@ -16,6 +16,10 @@ const refreshSvg = document.getElementById('refresh-svg');
 const cacheTimeEl = document.getElementById('cache-time');
 const categoryPillsContainer = document.getElementById('category-pills');
 const clearSearchBtn = document.getElementById('clear-search-btn');
+const themeToggleBtn = document.getElementById('theme-toggle');
+const sunIcon = document.querySelector('.sun-icon');
+const moonIcon = document.querySelector('.moon-icon');
+const exportCsvBtn = document.getElementById('export-csv-btn');
 
 // Modal Elements
 const tweetModal = document.getElementById('tweet-modal');
@@ -131,6 +135,12 @@ function renderReleaseNotes() {
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                     </svg>
                 </button>
+                <button class="btn-icon-sm btn-copy-text" title="Copy Release Note Text" data-id="${note.id}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </button>
                 <button class="btn-icon-sm btn-tweet-sm btn-tweet-trigger" title="Draft Tweet about this update" data-id="${note.id}">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M18.244 2.25h3.308l-7.227 7.56 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.085L1.254 2.25h6.8l4.828 6.386z"/>
@@ -146,6 +156,16 @@ function renderReleaseNotes() {
         btn.addEventListener('click', (e) => {
             const link = btn.getAttribute('data-link');
             copyToClipboard(link);
+        });
+    });
+
+    document.querySelectorAll('.btn-copy-text').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = btn.getAttribute('data-id');
+            const item = releaseNotes.find(n => n.id === id);
+            if (item) {
+                copyToClipboard(item.plain_text, 'Release content copied!');
+            }
         });
     });
 
@@ -360,19 +380,19 @@ tweetShareBtn.addEventListener('click', () => {
 // SYSTEM UTILITIES (TOASTS, CLIPBOARD)
 // ==========================================================================
 
-function copyToClipboard(text) {
+function copyToClipboard(text, successMessage = 'Release note link copied!') {
     if (navigator.clipboard) {
         navigator.clipboard.writeText(text)
-            .then(() => showToast('Release note link copied!', 'success'))
+            .then(() => showToast(successMessage, 'success'))
             .catch(err => {
-                fallbackCopyTextToClipboard(text);
+                fallbackCopyTextToClipboard(text, successMessage);
             });
     } else {
-        fallbackCopyTextToClipboard(text);
+        fallbackCopyTextToClipboard(text, successMessage);
     }
 }
 
-function fallbackCopyTextToClipboard(text) {
+function fallbackCopyTextToClipboard(text, successMessage = 'Release note link copied!') {
     const textArea = document.createElement("textarea");
     textArea.value = text;
     textArea.style.position = "fixed";  // Avoid scrolling to bottom
@@ -382,12 +402,12 @@ function fallbackCopyTextToClipboard(text) {
     try {
         const successful = document.execCommand('copy');
         if (successful) {
-            showToast('Release note link copied!', 'success');
+            showToast(successMessage, 'success');
         } else {
-            showToast('Unable to copy link', 'error');
+            showToast('Unable to copy text', 'error');
         }
     } catch (err) {
-        showToast('Error copying link', 'error');
+        showToast('Error copying text', 'error');
     }
     document.body.removeChild(textArea);
 }
@@ -423,8 +443,101 @@ function showToast(message, type = 'success') {
 }
 
 // ==========================================================================
+// UTILITY FEATURES & THEME TOGGLE
+// ==========================================================================
+
+// Export filtered release notes list to CSV file
+function exportToCSV() {
+    const filteredNotes = releaseNotes.filter(note => {
+        const matchesCategory = activeCategory === 'all' || 
+                               note.category.toLowerCase() === activeCategory;
+        
+        const textToSearch = `${note.date} ${note.category} ${note.plain_text}`.toLowerCase();
+        const matchesSearch = textToSearch.includes(searchQuery.toLowerCase());
+        
+        return matchesCategory && matchesSearch;
+    });
+
+    if (filteredNotes.length === 0) {
+        showToast('No notes to export in the current selection.', 'error');
+        return;
+    }
+
+    // CSV headers matching standard structure
+    const headers = ['Date', 'Category', 'Source Link', 'Content Summary'];
+    const csvRows = [headers.join(',')];
+
+    filteredNotes.forEach(note => {
+        const row = [
+            note.date,
+            note.category,
+            note.link,
+            note.plain_text
+        ].map(val => {
+            // Escape double-quotes and wrap everything in quotes per RFC 4180 specs
+            const escaped = ('' + val).replace(/"/g, '""');
+            return `"${escaped}"`;
+        });
+        csvRows.push(row.join(','));
+    });
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    
+    // Set custom descriptive filename
+    const cleanCat = activeCategory.replace(/[^a-z0-9]/g, '_');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    link.setAttribute('download', `bigquery_release_notes_${cleanCat}_${dateStr}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showToast(`Exported ${filteredNotes.length} updates to CSV!`, 'success');
+}
+
+// Bind Export button listener
+exportCsvBtn.addEventListener('click', exportToCSV);
+
+// Theme Toggle Logic
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+    } else {
+        document.body.classList.remove('light-theme');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+    }
+}
+
+themeToggleBtn.addEventListener('click', () => {
+    const isLight = document.body.classList.toggle('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    
+    if (isLight) {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        showToast('Switched to Light Mode', 'success');
+    } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        showToast('Switched to Dark Mode', 'success');
+    }
+});
+
+// ==========================================================================
 // STARTUP BOOTSTRAP
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     fetchReleaseNotes();
 });

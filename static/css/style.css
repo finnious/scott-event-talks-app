@@ -38,6 +38,117 @@
 }
 
 /* ==========================================================================
+   LIGHT THEME OVERRIDES
+   ========================================================================== */
+body.light-theme {
+    /* Color Palette Overrides */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.75);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-color-hover: rgba(56, 189, 248, 0.5);
+    
+    /* Text Colors */
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    /* Shadows Overrides */
+    --shadow-md: 0 10px 20px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 20px 30px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+    --card-glow-gradient: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 60%);
+}
+
+/* Light Theme Specific Adjustments */
+body.light-theme .glow-orb {
+    opacity: 0.05;
+}
+body.light-theme #search-input {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+body.light-theme #search-input::placeholder {
+    color: #94a3b8;
+}
+body.light-theme #search-input:focus {
+    background-color: #ffffff;
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.1), var(--shadow-md);
+}
+body.light-theme .pill {
+    background-color: rgba(15, 23, 42, 0.03);
+    color: #475569;
+}
+body.light-theme .pill:hover {
+    background-color: rgba(15, 23, 42, 0.06);
+    color: #0f172a;
+}
+body.light-theme .pill.active {
+    background-color: rgba(56, 189, 248, 0.1);
+    color: var(--primary-hover);
+}
+body.light-theme .pill-count {
+    background-color: rgba(15, 23, 42, 0.05);
+    color: #64748b;
+}
+body.light-theme .header-status {
+    background-color: rgba(15, 23, 42, 0.03);
+    color: #334155;
+}
+body.light-theme .cache-time {
+    background-color: rgba(56, 189, 248, 0.06);
+    border-color: rgba(56, 189, 248, 0.12);
+    color: var(--primary-hover);
+}
+body.light-theme .release-card {
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+body.light-theme .release-card:hover {
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+}
+body.light-theme .card-body {
+    color: #334155;
+}
+body.light-theme .card-body code {
+    background-color: rgba(15, 23, 42, 0.05);
+    color: #dc2626;
+    border-color: rgba(15, 23, 42, 0.05);
+}
+body.light-theme .theme-toggle-btn {
+    background: rgba(15, 23, 42, 0.03);
+}
+body.light-theme .theme-toggle-btn:hover {
+    background: rgba(15, 23, 42, 0.06);
+}
+body.light-theme .x-card-preview {
+    background-color: #ffffff;
+    border-color: #e1e8ed;
+}
+body.light-theme .x-name {
+    color: #0f172a;
+}
+body.light-theme .x-tweet-body {
+    color: #0f172a;
+}
+body.light-theme .x-attachment-card {
+    border-color: #e1e8ed;
+}
+body.light-theme .attachment-meta {
+    background-color: #f5f8fa;
+    border-top-color: #e1e8ed;
+}
+body.light-theme .attachment-title {
+    color: #0f172a;
+}
+body.light-theme .toast {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+}
+
+/* ==========================================================================
    RESET & SYSTEM DEFINITIONS
    ========================================================================== */
 * {
@@ -54,6 +165,7 @@ body {
     overflow-x: hidden;
     position: relative;
     line-height: 1.6;
+    transition: background-color 0.4s ease, color 0.4s ease;
 }
 
 /* ==========================================================================
@@ -111,11 +223,48 @@ body {
    ========================================================================== */
 .app-header {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto auto auto;
     align-items: center;
     gap: 20px;
     padding: 30px 0;
     border-bottom: 1px solid var(--border-color);
+}
+
+/* Theme Toggle Button Styles */
+.theme-toggle-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 40px;
+    height: 40px;
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    border-color: var(--border-color-hover);
+    transform: translateY(-1px) scale(1.03);
+}
+
+.theme-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.4s ease;
+}
+
+.theme-toggle-btn:hover svg {
+    transform: rotate(15deg);
+}
+
+.hidden {
+    display: none !important;
 }
 
 .header-logo {
