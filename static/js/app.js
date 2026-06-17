@@ -436,9 +436,10 @@ function showToast(message, type = 'success') {
     // Auto-remove toast after 4 seconds
     setTimeout(() => {
         toast.classList.add('removing');
-        toast.addEventListener('transitionend', () => {
+        // Wait 300ms for the CSS transition (0.3s) to finish, then safely purge the DOM node
+        setTimeout(() => {
             toast.remove();
-        });
+        }, 300);
     }, 4000);
 }
 
