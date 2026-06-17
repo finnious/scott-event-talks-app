@@ -877,6 +877,14 @@ body {
     transform: translateY(-2px);
 }
 
+.btn-icon-sm.active-success {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    border-color: var(--color-feature) !important;
+    color: var(--color-feature) !important;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3) !important;
+    transform: scale(1.05) translateY(-2px) !important;
+}
+
 /* Special hover state for tweet action on card */
 .btn-tweet-sm:hover {
     background-color: rgba(29, 155, 240, 0.1);

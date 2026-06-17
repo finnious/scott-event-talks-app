@@ -155,7 +155,7 @@ function renderReleaseNotes() {
     document.querySelectorAll('.btn-share-link').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const link = btn.getAttribute('data-link');
-            copyToClipboard(link);
+            copyToClipboard(link, 'Release note link copied!', btn);
         });
     });
 
@@ -164,7 +164,7 @@ function renderReleaseNotes() {
             const id = btn.getAttribute('data-id');
             const item = releaseNotes.find(n => n.id === id);
             if (item) {
-                copyToClipboard(item.plain_text, 'Release content copied!');
+                copyToClipboard(item.plain_text, 'Release content copied!', btn);
             }
         });
     });
@@ -380,19 +380,22 @@ tweetShareBtn.addEventListener('click', () => {
 // SYSTEM UTILITIES (TOASTS, CLIPBOARD)
 // ==========================================================================
 
-function copyToClipboard(text, successMessage = 'Release note link copied!') {
+function copyToClipboard(text, successMessage = 'Release note link copied!', btn = null) {
     if (navigator.clipboard) {
         navigator.clipboard.writeText(text)
-            .then(() => showToast(successMessage, 'success'))
+            .then(() => {
+                showToast(successMessage, 'success');
+                if (btn) animateButtonSuccess(btn);
+            })
             .catch(err => {
-                fallbackCopyTextToClipboard(text, successMessage);
+                fallbackCopyTextToClipboard(text, successMessage, btn);
             });
     } else {
-        fallbackCopyTextToClipboard(text, successMessage);
+        fallbackCopyTextToClipboard(text, successMessage, btn);
     }
 }
 
-function fallbackCopyTextToClipboard(text, successMessage = 'Release note link copied!') {
+function fallbackCopyTextToClipboard(text, successMessage = 'Release note link copied!', btn = null) {
     const textArea = document.createElement("textarea");
     textArea.value = text;
     textArea.style.position = "fixed";  // Avoid scrolling to bottom
@@ -403,6 +406,7 @@ function fallbackCopyTextToClipboard(text, successMessage = 'Release note link c
         const successful = document.execCommand('copy');
         if (successful) {
             showToast(successMessage, 'success');
+            if (btn) animateButtonSuccess(btn);
         } else {
             showToast('Unable to copy text', 'error');
         }
@@ -410,6 +414,21 @@ function fallbackCopyTextToClipboard(text, successMessage = 'Release note link c
         showToast('Error copying text', 'error');
     }
     document.body.removeChild(textArea);
+}
+
+function animateButtonSuccess(btn) {
+    if (btn.classList.contains('active-success')) return;
+    btn.classList.add('active-success');
+    const originalContent = btn.innerHTML;
+    btn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+    `;
+    setTimeout(() => {
+        btn.classList.remove('active-success');
+        btn.innerHTML = originalContent;
+    }, 1500);
 }
 
 function showToast(message, type = 'success') {
